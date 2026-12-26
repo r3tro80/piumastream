@@ -1363,13 +1363,13 @@ video{
   flex-shrink: 0;
 }
 
-#resumeText{
+#nextEpisodeText{
   font-size: 18px;
   font-weight: normal;
   color: var(--muted);
 }
 
-#resumeText:empty{
+#nextEpisodeText:empty{
   display: none;
 }
 
@@ -1389,21 +1389,6 @@ video{
   border-radius: 0;
   border: 0;
   white-space: nowrap;
-}
-
-/* Gruppo ripresa visione */
-
-.resume-group{
-  display: none;
-  background: var(--accent);
-}
-
-.playerbar.resume-open .resume-group{
-  display: inline-flex;
-}
-
-.resume-group > button + button{
-  border-left: 1px solid var(--white);
 }
 
 /* Gruppo navigazione episodi */
@@ -1492,9 +1477,7 @@ video{
 
 /* 08. Pulsanti condivisi */
 
-.apply-btn,
-.resume-btn,
-.restart-btn{
+.apply-btn{
   background: var(--accent);
   color: var(--white);
   min-height: 38px;
@@ -1879,7 +1862,7 @@ video{
 
   #playerBar #playingTitle,
   #playerBar #playingTitle span,
-  #playerBar #resumeText{
+  #playerBar #nextEpisodeText{
     font-size: 14px;
   }
 
@@ -1887,13 +1870,6 @@ video{
   #streamMessage,
   #closeStream{
     font-size: 14px;
-  }
-
-  /* Su schermi molto stretti il gruppo ripresa deve restare indivisibile. */
-
-  #playerBar .resume-group > button{
-    font-size: clamp(11px, 3.2vw, 13px);
-    padding: 6px 4px;
   }
 }
 
@@ -2116,6 +2092,68 @@ video{
   border-radius: 14px;
   padding: 20px;
   box-shadow: var(--shadow);
+}
+
+/* Popup modale per la ripresa: usa la grafica della scheda informazioni. */
+
+#resumeDialog{
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(460px,calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  text-align: center;
+}
+
+#resumeDialog::backdrop{
+  background: #000b;
+}
+
+#resumeDialogTitle{
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+#resumeCountdownText{
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+#resumeCountdownText:empty{
+  display: none;
+}
+
+.resume-dialog-actions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.resume-dialog-actions > button{
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#restartBtn{
+  background: var(--small-bg);
+  color: var(--small-text);
+  border: 1px solid var(--small-border);
+}
+
+#restartBtn:hover:not(:disabled){
+  background: var(--small-hover);
+}
+
+.resume-dialog-actions > button:disabled{
+  opacity: .6;
+  cursor: default;
 }
 
 .content-art{
@@ -2454,15 +2492,10 @@ video{
     <div class="playerbar" id="playerBar">
       <div class="player-title-wrap">
         <span id="playingTitle"><span data-i18n="ui.035">Playback</span></span>
-        <span id="resumeText"></span>
+        <span id="nextEpisodeText"></span>
       </div>
 
       <div class="player-actions">
-
-        <div class="button-group resume-group">
-          <button class="resume-btn" id="resumeBtn" type="button"><span data-i18n="ui.036">Resume</span></button>
-          <button class="restart-btn" id="restartBtn" type="button"><span data-i18n="ui.037">Start over</span></button>
-        </div>
 
         <div class="button-group episode-group">
           <button class="small" id="prevEpisodeBtn" type="button" style="display:none">
@@ -2560,6 +2593,15 @@ video{
 <!-- Menu e finestra informazioni: fuori dagli scaffali per evitare il ritaglio durante lo scroll. -->
 <div id="contentMenu" class="content-menu" hidden></div>
 <div id="contentOverlay" class="content-overlay" hidden><section class="content-dialog" role="dialog" aria-modal="true" aria-labelledby="contentDialogTitle"><div class="content-dialog-head"><span id="contentDialogTitle"><span data-i18n="ui.049">INFORMATION</span></span><button id="closeContentInfo" type="button"><span data-i18n="ui.030">Close</span></button></div><div id="contentInfoBody"></div></section></div>
+<!-- Popup di ripresa: il dialogo nativo blocca i comandi sottostanti e gestisce il focus. -->
+<dialog id="resumeDialog" class="content-dialog" aria-labelledby="resumeDialogTitle" aria-describedby="resumeCountdownText">
+  <h2 id="resumeDialogTitle" data-i18n="ui.036">Resume</h2>
+  <p id="resumeCountdownText" role="status"></p>
+  <div class="resume-dialog-actions">
+    <button id="resumeBtn" type="button" autofocus>Resume</button>
+    <button id="restartBtn" type="button" data-i18n="ui.037">Start over</button>
+  </div>
+</dialog>
 <script>
 // Recupera un elemento HTML tramite il suo identificativo.
 const $ = id => document.getElementById(id);
@@ -2891,7 +2933,10 @@ function applyLanguage(name){
   for(const attr of ['title','placeholder','aria-label']){
     for(const el of document.querySelectorAll('[data-i18n-'+attr+']')) el.setAttribute(attr,t(el.getAttribute('data-i18n-'+attr)));
   }
-  if($('resumeBtn').dataset.resumeTime) $('resumeBtn').textContent = t("ui.163",{time:$('resumeBtn').dataset.resumeTime});
+  if($('resumeDialog').open){
+    $('resumeBtn').textContent = t("ui.163",{time:$('resumeBtn').dataset.resumeTime});
+    renderResumeCountdown();
+  }
   updateHeaderDateTime();
   updateFullscreenButton();
   updateHeaderStatus();
@@ -3575,7 +3620,6 @@ let browseStack = [];
 let browseCurrentKey = null;
 let account1Keys = null;
 let pendingResumeSeconds = 0;
-let pendingResumeItem = null;
 let transcodeSessionId = null;
 let plexTimelineTimer = null;
 let resumePromptTimer = null;
@@ -3584,7 +3628,7 @@ let autoNextInProgress = false;
 let nextEpisodeTimer = null;
 let nextEpisodeResolve = null;
 let resumePreparation = null;
-let resumeStartInProgress = false;
+let resumeCountdownRemaining = 0;
 
 
 // Apre o chiude il pannello delle impostazioni.
@@ -4185,93 +4229,105 @@ function formatTimeMs(ms){
   return `${m}:${String(s).padStart(2,'0')}`;
 }
 
-// Nasconde i controlli di ripresa e annulla il timer.
+// Chiude il popup di ripresa e invalida il timer e la scelta pendente.
 function hideResumePrompt(){
-  if(resumePromptTimer){
+  if(resumePromptTimer !== null){
     clearInterval(resumePromptTimer);
     resumePromptTimer = null;
   }
 
   pendingResumeSeconds = 0;
-  $('playerBar').classList.remove('resume-open');
-  $('resumeText').textContent = '';
+  resumeCountdownRemaining = 0;
+  resumePreparation = null;
+  $('resumeCountdownText').textContent = '';
+  $('resumeBtn').disabled = false;
+  $('restartBtn').disabled = false;
+  delete $('resumeBtn').dataset.resumeTime;
+  const dialog = $('resumeDialog');
+  if(dialog.open) dialog.close();
 }
 
-// Mostra le opzioni di ripresa e gestisce il conto alla rovescia.
-function showResumePrompt(formattedTime, seconds, autoResume=false){
+// Aggiorna il timer del popup nella lingua corrente, anche durante l'avvio.
+function renderResumeCountdown(){
+  $('resumeCountdownText').textContent = $('resumeBtn').disabled
+    ? t("ui.126")
+    : resumeCountdownRemaining > 0
+      ? t("ui.164",{seconds:resumeCountdownRemaining})
+      : '';
+}
+
+// Apre il popup centrale e prepara Plex dalla posizione salvata.
+// Con countdown a zero attende la scelta manuale senza avviare il video.
+function showResumePrompt(formattedTime, seconds){
   hideResumePrompt();
   pendingResumeSeconds = seconds;
-
-  let countdown = normalizePlexSetting(
+  resumeCountdownRemaining = normalizePlexSetting(
     'resumeCountdown',
     appConfig?.resumeCountdown
   );
 
-  let preparation = null;
-
-  $('resumeText').textContent = autoResume && countdown > 0
-    ? t("ui.164",{seconds:countdown})
-    : '';
-
   $('resumeBtn').textContent = t("ui.163",{time:formattedTime});
   $('resumeBtn').dataset.resumeTime = formattedTime;
-  $('playerBar').classList.add('resume-open');
+  renderResumeCountdown();
+  $('resumeDialog').showModal();
 
-  if(autoResume){
-    const item = pendingResumeItem;
-    const offset = pendingResumeSeconds;
+  // Conserva l'esito della preparazione senza generare errori non gestiti
+  // mentre il conto alla rovescia è ancora in corso.
+  resumePreparation = preparePlexResume(currentPlaybackItem, pendingResumeSeconds)
+    .then(session=>({session}), error=>({error}));
 
-    // Prepara subito la sessione Plex e invia PAUSED
-    resumePreparation = preparePlexResume(item, offset);
-    preparation = resumePreparation;
+  if(resumeCountdownRemaining === 0) return;
 
-    // Se il countdown è disattivato, attende la scelta manuale
-    if(countdown === 0) return;
+  resumePromptTimer = setInterval(()=>{
+    if(!$('resumeDialog').open){
+      hideResumePrompt();
+      return;
+    }
 
-    resumePromptTimer = setInterval(async ()=>{
-      if(!$('playerBar').classList.contains('resume-open')){
-        hideResumePrompt();
-        return;
-      }
+    resumeCountdownRemaining--;
+    if(resumeCountdownRemaining > 0){
+      renderResumeCountdown();
+    }else{
+      chooseResumePlayback(false);
+    }
+  }, 1000);
+}
 
-      countdown--;
+// Gestisce sia la scelta manuale sia la ripresa automatica, una sola volta.
+// Se nel frattempo il player viene chiuso, non riavvia la sessione annullata.
+async function chooseResumePlayback(restart){
+  if(!$('resumeDialog').open || $('resumeBtn').disabled) return;
 
-      if(countdown > 0){
-        $('resumeText').textContent = t("ui.164",{seconds:countdown});
-        return;
-      }
+  const item = currentPlaybackItem;
+  const offset = pendingResumeSeconds;
+  const preparation = resumePreparation;
+  const generation = window.plexStartGeneration || 0;
 
-      if(resumeStartInProgress) return;
+  clearInterval(resumePromptTimer);
+  resumePromptTimer = null;
+  $('resumeBtn').disabled = true;
+  $('restartBtn').disabled = true;
+  renderResumeCountdown();
 
-      resumeStartInProgress = true;
+  try{
+    const result = await preparation;
+    if(resumePreparation !== preparation ||
+       currentPlaybackItem !== item ||
+       (window.plexStartGeneration || 0) !== generation) return;
 
-      clearInterval(resumePromptTimer);
-      resumePromptTimer = null;
+    if(!restart && result?.error) throw result.error;
+    hideResumePrompt();
 
-      try{
-        const session = await preparation;
-
-        if(!$('playerBar').classList.contains('resume-open')){
-          if(session && transcodeSessionId === session){
-            await stopPlexTranscode();
-          }
-          return;
-        }
-
-        if(!session) return;
-
-        hideResumePrompt();
-
-        await startPlexTranscode(item, offset, 0, session);
-
-      }catch(e){
-        hideResumePrompt();
-        setStatus(t("ui.184",{detail:e.message}));
-      }finally{
-        resumePreparation = null;
-        resumeStartInProgress = false;
-      }
-    }, 1000);
+    if(restart){
+      // Dall'inizio serve una nuova sessione, anche se la preparazione è fallita.
+      await startPlexTranscode(item, 0);
+    }else if(result?.session){
+      await startPlexTranscode(item, offset, 0, result.session);
+    }
+  }catch(e){
+    // Non chiudere un eventuale nuovo popup aperto nel frattempo.
+    if(resumePreparation === preparation) hideResumePrompt();
+    setStatus(t(restart ? "ui.190" : "ui.184",{detail:e.message}));
   }
 }
 
@@ -4883,7 +4939,7 @@ function renderPlexTracksMenu(page='main'){
 // Comunica a Plex la scelta della traccia e aggiorna la riproduzione.
 async function changePlexTrack(type,id){
   const item=currentPlaybackItem, video=$('video'), part=plexTrackPart(item);
-  if(plexTrackBusy || !part?.id || !transcodeSessionId || video.readyState<1 || video.ended || autoNextInProgress || $('playerBar').classList.contains('resume-open')) return;
+  if(plexTrackBusy || !part?.id || !transcodeSessionId || video.readyState<1 || video.ended || autoNextInProgress || $('resumeDialog').open) return;
   const selected=plexTracks(item,type).find(plexTrackSelected);
   closePlexTracksMenu();
   if(String(selected?.id || 0)===String(id))return;
@@ -4906,7 +4962,6 @@ async function changePlexTrack(type,id){
     video.onended=null;
     video.onpause=null;
     video.pause();
-    pendingResumeItem=full;
     await startPlexTranscode(full,offset,0,null,paused);
   }catch(e){if(currentPlaybackItem?.ratingKey===item.ratingKey)plexTrackNotice(t('error.track',{detail:e.message}),true);}
   finally{
@@ -4917,7 +4972,7 @@ async function changePlexTrack(type,id){
 // Cambia la qualità temporanea e riavvia il flusso alla posizione corrente.
 async function changePlaybackQuality(q){
   const item=currentPlaybackItem, video=$('video');
-  if(plexTrackBusy || !item || !transcodeSessionId || video.readyState<1 || video.ended || autoNextInProgress || $('playerBar').classList.contains('resume-open')) return;
+  if(plexTrackBusy || !item || !transcodeSessionId || video.readyState<1 || video.ended || autoNextInProgress || $('resumeDialog').open) return;
   closePlexTracksMenu();
   if(q===playbackQuality())return;
   const previous=playbackQualityOverride;
@@ -4974,7 +5029,6 @@ async function openItem(x){
     updatePlexSearchVisibility();
     playbackQualityOverride = null;
     updatePlexTracks(null);
-    pendingResumeItem = full;
     currentPlaybackItem = full;
 
     episodeBarTitle(full);
@@ -4989,7 +5043,7 @@ async function openItem(x){
       $('video').removeAttribute('src');
       $('video').load();
 	  
-	  showResumePrompt(formatTimeMs(viewOffsetMs), Math.floor(viewOffsetMs / 1000), true);
+      showResumePrompt(formatTimeMs(viewOffsetMs), Math.floor(viewOffsetMs / 1000));
 
     } else {
       hideResumePrompt();
@@ -5528,7 +5582,7 @@ function cancelNextEpisodeCountdown(){
   if(nextEpisodeResolve){
     const resolve = nextEpisodeResolve;
     nextEpisodeResolve = null;
-    $('resumeText').textContent = '';
+    $('nextEpisodeText').textContent = '';
     resolve(false);
   }
 }
@@ -5546,14 +5600,14 @@ function waitNextEpisodeCountdown(seconds){
 
     let countdown = seconds;
 
-    $('resumeText').textContent =
+    $('nextEpisodeText').textContent =
       t("ui.171",{seconds:countdown});
 
     nextEpisodeTimer = setInterval(()=>{
       countdown--;
 
       if(countdown > 0){
-        $('resumeText').textContent =
+        $('nextEpisodeText').textContent =
           t("ui.171",{seconds:countdown});
         return;
       }
@@ -5562,7 +5616,7 @@ function waitNextEpisodeCountdown(seconds){
       nextEpisodeTimer = null;
       nextEpisodeResolve = null;
 
-      $('resumeText').textContent = '';
+      $('nextEpisodeText').textContent = '';
 
       resolve(true);
     },1000);
@@ -5644,7 +5698,6 @@ async function playNextEpisode(){
 
     playbackQualityOverride = null;
     updatePlexTracks(null);
-    pendingResumeItem = fullNext;
     currentPlaybackItem = fullNext;
 	
     episodeBarTitle(fullNext);
@@ -5666,8 +5719,7 @@ async function playNextEpisode(){
       setStatus(t("ui.134"));
       showResumePrompt(
         formatTimeMs(viewOffsetMs),
-        Math.floor(viewOffsetMs / 1000),
-        true
+        Math.floor(viewOffsetMs / 1000)
       );
     }else{
       hideResumePrompt();
@@ -6212,54 +6264,21 @@ document.querySelectorAll('.channel[data-view]').forEach(el=>{
   el.addEventListener('click', ()=>{if(allowHeaderNavigation())showStream(el.dataset.view)});
 });
 
-$('resumeBtn').addEventListener('click', async ()=>{
-  if(resumeStartInProgress) return;
+// Le due scelte condividono la stessa procedura del countdown.
+$('resumeBtn').addEventListener('click',()=>chooseResumePlayback(false));
+$('restartBtn').addEventListener('click',()=>chooseResumePlayback(true));
 
-  resumeStartInProgress = true;
-
-  const item = pendingResumeItem;
-  const sec = pendingResumeSeconds;
-
-  hideResumePrompt();
-
-  try{
-    const session = await resumePreparation;
-
-    if(!session) return;
-
-    await startPlexTranscode(item, sec, 0, session);
-
-  }catch(e){
-    setStatus(t("ui.184",{detail:e.message}));
-  }finally{
-    resumePreparation = null;
-    resumeStartInProgress = false;
-  }
+// Escape e tocco sullo sfondo annullano la ripresa e chiudono il player.
+$('resumeDialog').addEventListener('cancel',e=>{
+  e.preventDefault();
+  closePlexPlayer();
 });
-
-$('restartBtn').addEventListener('click', async ()=>{
-  if(resumeStartInProgress) return;
-
-  resumeStartInProgress = true;
-
-  const item = pendingResumeItem;
-  hideResumePrompt();
-
-  try{
-    // Attende la preparazione, se ancora in corso
-    await resumePreparation;
-
-    resumePreparation = null;
-
-    // Avvia una nuova sessione dall'inizio
-    await startPlexTranscode(item, 0);
-  }
-  catch(e){
-    setStatus(t("ui.190",{detail:e.message}));
-  }
-  finally{
-    resumePreparation = null;
-    resumeStartInProgress = false;
+$('resumeDialog').addEventListener('click',e=>{
+  if(e.target !== $('resumeDialog')) return;
+  const rect = e.target.getBoundingClientRect();
+  if(e.clientX < rect.left || e.clientX > rect.right ||
+     e.clientY < rect.top || e.clientY > rect.bottom){
+    closePlexPlayer();
   }
 });
 
@@ -6414,8 +6433,6 @@ async function closePlexPlayer(sendStopped=true, refreshRecent=true){
   await finishWatchSession(currentPlaybackItem,transcodeSessionId,plexVideo.currentTime || resumeOffset || 0,sendStopped);
 
   currentPlaybackItem = null;
-  pendingResumeItem = null;
-  resumePreparation = null;
 
   $('prevEpisodeBtn').style.display='none';
   $('nextEpisodeBtn').style.display='none';
@@ -6463,7 +6480,7 @@ function updateHeaderStatus(){
   }else if(view === 'plex' && appConfig?.plexEnabled){
     title = 'PLEX';
 
-    if(currentPlaybackItem && $('player').style.display === 'block' && !$('playerBar').classList.contains('resume-open')){
+    if(currentPlaybackItem && $('player').style.display === 'block' && !$('resumeDialog').open){
       const q = playbackQuality();
       const audio = plexTracks(currentPlaybackItem, 2);
       const track = audio.find(plexTrackSelected) || audio[0];
@@ -6507,7 +6524,7 @@ for(const [event,message] of Object.entries({playing:"ui.098",waiting:"ui.099",s
 
 // Sincronizza anche le variazioni di vista e del countdown già gestite dal player.
 const headerObserver=new MutationObserver(updateHeaderStatus);
-for(const el of [$('player'),$('playerBar'),$('setup'),...document.querySelectorAll('.channel')])headerObserver.observe(el,{attributes:true,attributeFilter:['class','style','hidden']});
+for(const el of [$('player'),$('playerBar'),$('resumeDialog'),$('setup'),...document.querySelectorAll('.channel')])headerObserver.observe(el,{attributes:true,attributeFilter:['class','style','hidden','open']});
 $('video').addEventListener('playing',updateHeaderStatus);
 // Inizializza l’applicazione al caricamento della pagina.
 async function initializeApp(){
