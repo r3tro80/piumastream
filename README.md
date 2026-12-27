@@ -4,7 +4,14 @@ A lightweight, multilingual, self-hosted web interface for Plex Media Server and
 
 Website: https://r3tro80.github.io/piumastream/ · Repository: `piumastream`.
 
-[Italiano](README.it.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Italiano](README.it.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Contributing](CONTRIBUTING.md)
+
+## What's new in 1.2.0
+
+- HLS.js 1.7.5 and all seven WOFF2 font families are bundled locally. No external CDN is needed to load the interface or play a reachable local HLS stream.
+- A centered resume dialog with a configurable countdown, Resume from and Start over; a cleaner player toolbar.
+- The feather and Stream wordmark follow the active theme's accent, including live preview; the folded poster menu has a sharp bottom-right corner.
+- Optional TV playlist requests time out after eight seconds, so an unavailable external playlist does not indefinitely delay startup.
 
 ## Features
 
@@ -20,11 +27,11 @@ Website: https://r3tro80.github.io/piumastream/ · Repository: `piumastream`.
 
 ## Requirements
 
-A PHP-enabled web server (PHP 8.2 recommended), a modern browser, and a reachable Plex Media Server for Plex features. TV requires authorized, browser-compatible streams. HLS.js and web fonts are loaded from external CDNs; native playback and browser compatibility vary. Plex transcoding capabilities depend on the server and account.
+A PHP-enabled web server (PHP 8.2 recommended), a modern browser, and a reachable Plex Media Server for Plex features. TV requires authorized, browser-compatible streams. HLS.js 1.7.5 and the web fonts are bundled locally; native playback and browser compatibility vary. Plex transcoding capabilities depend on the server and account.
 
 ## Installation
 
-Download `piumaStream-v1.1.0.zip` from the repository Releases section.
+Download `piumaStream-v1.2.0.zip` from the repository Releases section.
 
 1. Copy the application files to a dedicated directory on your PHP web server (for example QNAP Web Station or an equivalent PHP hosting setup).
 2. Copy `config.example.xml` to `config.xml` if you want to initialize manually; otherwise `config.php` creates defaults on first use. Grant the PHP process only the necessary write permissions.
@@ -33,6 +40,10 @@ Download `piumaStream-v1.1.0.zip` from the repository Releases section.
 5. Open Settings, enable Plex if desired, enter your server URL and token, select libraries and save. Configure TV slots or import an authorized M3U playlist if desired.
 
 The browser must be able to reach Plex and the streams. CORS, mixed-content restrictions, codecs and DRM may prevent playback. No streams or personal credentials are supplied. Do not expose the app directly to the internet.
+
+## Local-network operation
+
+The interface, clock, translations and included dependencies load from your own server. For local Plex playback, the browser must still reach the PHP application and Plex Media Server, and Plex must allow the requested access. Internet access may be necessary for Plex account services, remote streams, playlists, third-party logos or metadata. An external playlist has an eight-second download timeout. This is not a fully disconnected offline app: it does not cache media or credentials in a service worker.
 
 ## Frequently asked questions
 
@@ -54,7 +65,7 @@ Copy `translator-template.xml` into `languages/` under the desired display name,
 
 ## Screenshots
 
-Actual screenshots of version 1.1.0 and photographs of a physical Echo Show. Examples show a privately configured instance; third-party logos, artwork and media are not supplied as application assets. Private server and stream values are hidden.
+Reference gallery: actual screenshots of version 1.1.0 and photographs of a physical Echo Show. Some visual details (including the resume dialog and themed wordmark) differ in 1.2.0. Examples show a privately configured instance; third-party logos, artwork and media are not supplied as application assets. Private server and stream values are hidden.
 
 ![Desktop home – piumaStream theme](docs/assets/screenshots/01-home-desktop.webp)
 
@@ -64,7 +75,11 @@ Actual screenshots of version 1.1.0 and photographs of a physical Echo Show. Exa
 
 ## License and attribution
 
-Original project code is licensed under the [MIT License](LICENSE). Third-party assets are not relicensed. piumaStream is an independent open-source project and is not affiliated with, endorsed by, or sponsored by Plex or Amazon. Plex, Amazon, Echo Show, Amazon Silk and other third-party trademarks remain the property of their respective owners and are referenced only to identify compatibility. HLS.js and fonts are subject to their own licenses. Broadcaster SVG artwork from the private installation is not included in the example configuration pending rights review.
+Original project code is licensed under the [MIT License](LICENSE). Third-party assets are not relicensed. piumaStream is an independent open-source project and is not affiliated with, endorsed by, or sponsored by Plex or Amazon. Plex, Amazon, Echo Show, Amazon Silk and other third-party trademarks remain the property of their respective owners and are referenced only to identify compatibility. The bundled HLS.js (Apache-2.0) and fonts (OFL-1.1) retain their licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the component licenses and checksums under `assets/vendor/`. Broadcaster SVG artwork from the private installation is not included in the example configuration pending rights review.
+
+## Updating from 1.1.0
+
+Back up your existing installation, particularly the private `config.xml`. Extract the 1.2.0 release over the existing public files, keeping `config.xml` and any private SVG logo configuration. Make sure the new `assets/vendor/` directory is copied in full, then reload without cached files. No XML migration or changes to credentials, libraries, language or channel settings are required. No runtime npm installation or build is needed.
 
 ## Updating from 1.0.0
 

@@ -4,7 +4,14 @@ Interfaccia web multilingua per Plex e TV in diretta, installabile sul proprio s
 
 Website: https://r3tro80.github.io/piumastream/ · Repository: `piumastream`.
 
-[English](README.md) · [Novità](CHANGELOG.md) · [Sicurezza](SECURITY.md)
+[English](README.md) · [Novità](CHANGELOG.md) · [Sicurezza](SECURITY.md) · [Licenze di terze parti](THIRD-PARTY-NOTICES.md)
+
+## Novità della 1.2.0
+
+- HLS.js 1.7.5 e tutti e sette i font WOFF2 sono inclusi localmente. Nessun CDN esterno è necessario per caricare l'interfaccia o riprodurre un flusso HLS raggiungibile in rete locale.
+- Popup centrale di ripresa con countdown configurabile e pulsanti Riprendi da e Comincia da capo; barra inferiore del player più pulita.
+- Piuma e scritta Stream seguono il colore accent del tema anche in anteprima; spigolo vivo nell'angolo inferiore destro del menu delle copertine.
+- Timeout di otto secondi per la playlist TV facoltativa: una playlist esterna irraggiungibile non blocca indefinitamente l'avvio.
 
 ## Funzioni
 
@@ -12,7 +19,7 @@ Ricerca e navigazione Plex, continua a guardare, riprodotti di recente, ripresa,
 
 ## Installazione
 
-Scaricare `piumaStream-v1.1.0.zip` dalla sezione Releases del repository.
+Scaricare `piumaStream-v1.2.0.zip` dalla sezione Releases del repository.
 
 1. Copiare i file in una cartella dedicata del server web con PHP (consigliato PHP 8.2).
 2. Copiare `config.example.xml` in `config.xml` oppure lasciare che `config.php` lo crei al primo avvio. Consentire al processo PHP la scrittura necessaria.
@@ -20,7 +27,11 @@ Scaricare `piumaStream-v1.1.0.zip` dalla sezione Releases del repository.
 4. Aprire `index.html` tramite HTTP/HTTPS, non come file locale.
 5. Configurare Plex e/o i canali TV dalle impostazioni e salvare.
 
-Solo per reti private fidate: non esporre direttamente l’applicazione su Internet. Non sono inclusi token personali o flussi TV. Utilizzare solo sorgenti autorizzate. Il browser deve raggiungere il server Plex e i flussi; CORS, HTTPS, DRM e codec possono limitare la riproduzione. HLS.js e font sono caricati da CDN esterne.
+Solo per reti private fidate: non esporre direttamente l’applicazione su Internet. Non sono inclusi token personali o flussi TV. Utilizzare solo sorgenti autorizzate. Il browser deve raggiungere il server Plex e i flussi; CORS, HTTPS, DRM e codec possono limitare la riproduzione. HLS.js 1.7.5 e i font sono distribuiti localmente con le rispettive licenze.
+
+## Funzionamento in rete locale
+
+L'interfaccia, l'orologio, le traduzioni e le dipendenze incluse vengono caricati dal proprio server. Per la riproduzione Plex locale, il browser deve raggiungere l'applicazione PHP e Plex Media Server, che deve consentire l'accesso richiesto. Internet può essere necessario per i servizi dell'account Plex, i flussi remoti, le playlist, i loghi di terzi o i metadati. Il timeout di una playlist esterna è di otto secondi. Non è un'app completamente offline: non utilizza un service worker per memorizzare contenuti o credenziali.
 
 ## Traduzioni
 
@@ -28,7 +39,7 @@ Usare `translator-template.xml`, impostare il locale e compilare le traduzioni s
 
 ## Screenshot
 
-Screenshot reali della versione 1.1.0 e fotografie di un Echo Show fisico. Gli esempi mostrano un’installazione configurata privatamente; loghi, locandine e contenuti di terzi non sono distribuiti come risorse dell’applicazione. Indirizzi del server e dei flussi oscurati.
+Galleria di riferimento: screenshot reali della versione 1.1.0 e fotografie di un Echo Show fisico. Alcuni dettagli grafici (come il popup di ripresa e il logo dinamico) differiscono nella 1.2.0. Gli esempi mostrano un’installazione configurata privatamente; loghi, locandine e contenuti di terzi non sono distribuiti come risorse dell’applicazione. Indirizzi del server e dei flussi oscurati.
 
 ![Home desktop – tema piumaStream](docs/assets/screenshots/01-home-desktop.webp)
 
@@ -38,7 +49,11 @@ Screenshot reali della versione 1.1.0 e fotografie di un Echo Show fisico. Gli e
 
 ## Licenza
 
-Il codice originale del progetto è distribuito con [licenza MIT](LICENSE). Le risorse di terzi mantengono le rispettive licenze. piumaStream è un progetto indipendente e open source, non affiliato, approvato o sponsorizzato da Plex o Amazon. Plex, Amazon, Echo Show, Amazon Silk e gli altri marchi e risorse di terzi appartengono ai rispettivi proprietari e i marchi sono citati solo per indicare la compatibilità. I loghi delle emittenti della configurazione privata non sono inclusi in attesa di verifica dei diritti.
+Il codice originale del progetto è distribuito con [licenza MIT](LICENSE). Le risorse di terzi mantengono le rispettive licenze; HLS.js è Apache-2.0 e i font OFL-1.1. Consultare [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) e le licenze e i checksum nella cartella `assets/vendor/`. piumaStream è un progetto indipendente e open source, non affiliato, approvato o sponsorizzato da Plex o Amazon. Plex, Amazon, Echo Show, Amazon Silk e gli altri marchi e risorse di terzi appartengono ai rispettivi proprietari e i marchi sono citati solo per indicare la compatibilità. I loghi delle emittenti della configurazione privata non sono inclusi in attesa di verifica dei diritti.
+
+## Aggiornamento dalla 1.1.0
+
+Eseguire un backup dell'installazione esistente, in particolare del proprio `config.xml` privato. Estrarre la 1.2.0 sopra i file pubblici esistenti, preservando `config.xml` e la configurazione dei loghi privati. Copiare per intero la nuova cartella `assets/vendor/` e ricaricare la pagina senza cache. Non occorre migrare l'XML o modificare credenziali, librerie, lingua e slot TV. Non è necessario installare npm o compilare il progetto.
 
 ## Aggiornamento dalla 1.0.0
 

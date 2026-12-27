@@ -1,11 +1,10 @@
-# Publication checklist — piumaStream 1.1.0
+# Publication checklist — piumaStream 1.2.0
 
-- Review name availability; no comprehensive trademark clearance has been performed.
-- Back up and test the application on a PHP-enabled trusted private network.
-- Rename the existing repository to `piumastream` (do not create a new history).
-- Copy the repository package, retaining `.git` and excluding any private `config.xml` or private Plex-logo XML fragment.
-- Remove obsolete pre-rebrand screenshots from the existing public tree and from `docs/assets/`; the current gallery is in `docs/assets/screenshots/`. Review permission to publicly display third-party artwork and broadcast/film frames visible in the new screenshots.
-- Check GitHub Pages (main /docs), repository links, Search Console verification and sitemap under the new URL.
-- Review existing releases and old public branding. Do not silently rewrite published tags; replace legacy promotional links as appropriate.
-- Commit and push, then publish the new tag `v1.1.0` with the installable ZIP.
-- Verify that no personal tokens, server/stream URLs, config.xml, backups or logs are included. Public documentation contains redacted screenshots.
+- Back up the existing repository and private installation. Use the existing repository and history; do not overwrite or recreate .git.
+- Extract the GitHub package into the local repository, preserving .git and any private files outside the public tree. Never commit config.xml, backups, logs, private SVG fragments, tokens or private URLs.
+- Check staged changes in GitHub Desktop. The 1.2.0 index must match the approved test package except for the X-Plex-Version identification header; vendor binaries must match byte-for-byte. Retain all licenses and checksums.
+- Commit with summary `Release v1.2.0 – Local dependencies and playback refinements` and push.
+- Check English and Italian GitHub Pages on main /docs, site links and the sitemap. The gallery is retained from 1.1.0 and labeled accordingly; review rights to publish images.
+- Create tag `v1.2.0` on the pushed commit and release title `piumaStream 1.2.0`. Use RELEASE-NOTES.md for the description.
+- Attach only `piumaStream-v1.2.0.zip` (the installer; not the repository package). Publish as a stable release, not a prerelease, after review.
+- Keep prior release tags and assets unchanged. Check that the release download and documentation are accessible. No private configuration is distributed.

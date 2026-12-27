@@ -5,7 +5,7 @@ This application is intended for a trusted private network. It does not provide 
 - Do not expose the application directly to the internet. Use a trusted LAN or VPN and restrict access at the web server or reverse proxy. Use HTTPS where appropriate.
 - Deny direct HTTP access to `config.xml` and backups. The supplied `.htaccess` is Apache-specific and may be ignored; verify an actual HTTP request is denied. Configure equivalent rules for other servers.
 - Never commit `config.xml`, tokens, private URLs or logs. If a token is exposed, revoke it and remove it from repository history.
-- Use only trusted playlists and SVG assets. Review third-party CDN dependencies before production deployment.
+- Use only trusted playlists and SVG assets. HLS.js and fonts are bundled at pinned versions under `assets/vendor/`; review the official release notes, security fixes, licenses and recorded checksums before upgrading. Configured remote streams and logos still make requests to their providers.
 - Report vulnerabilities privately to the maintainer; do not include credentials in public issues. A public reporting contact has not yet been configured.
 
 No independent security audit has been performed.

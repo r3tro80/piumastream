@@ -14,9 +14,8 @@
   }, 6000);
 </script>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Viga:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- I font sono distribuiti con l'applicazione: nessun collegamento a Google Fonts. -->
+<link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
 <style>
 /* 01. Tema e variabili */
 
@@ -177,6 +176,7 @@ header{
 /* Marchio fisso e informazioni contestuali raggruppate a sinistra. */
 
 #brandIcon{
+  color: var(--accent);
   width: 29px;
   height: 24px;
   flex: 0 0 29px;
@@ -187,7 +187,7 @@ header{
 }
 
 .brand-word-accent{
-  color: #43C2D6;
+  color: var(--accent);
 }
 
 .header-context{
@@ -2266,13 +2266,18 @@ video{
   margin-top: 0;
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<!-- Versione stabile locale bloccata: HLS.js 1.7.5 (Apache-2.0). -->
+<script src="assets/vendor/hls/hls.min.js"></script>
 </head>
 <body>
 <header>
   <div class="brand">
     <div class="brand-name">
-      <img id="brandIcon" src="assets/feather.svg" alt="" width="29" height="24">
+      <svg id="brandIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="currentColor" aria-hidden="true" focusable="false" width="29" height="24">
+        <path d="M18 82 C30 63 48 56 70 51 C104 43 138 43 164 30 C178 23 188 13 193 4 C191 28 178 45 158 54 C137 63 119 61 98 57 C66 51 39 62 18 82 Z"/>
+        <path d="M11 112 C30 83 55 73 83 76 C109 79 133 91 159 84 C174 80 185 70 191 61 C185 84 171 99 150 102 C128 106 108 99 88 93 C61 85 34 92 11 112 Z"/>
+        <path d="M5 138 C23 112 39 105 59 105 C84 105 103 122 131 119 C149 117 163 110 172 101 C160 124 142 134 120 135 C96 136 77 122 55 122 C36 122 20 130 10 143 C5 151 0 146 5 138 Z"/>
+      </svg>
       <span class="brand-word">piuma<span class="brand-word-accent">Stream</span></span>
     </div>
     <!-- Titolo contestuale e stato, accanto al marchio -->
@@ -2467,7 +2472,7 @@ video{
       </dialog>
       <div id="saveStatus" class="note" role="status"></div>
       <div class="project-attribution">
-        <strong>piumaStream 1.1.0</strong>
+        <strong>piumaStream 1.2.0</strong>
         <p data-i18n="brand.disclaimer">Independent open-source project. Not affiliated with, endorsed by or sponsored by Plex or Amazon.</p>
         <p data-i18n="brand.trademarks">Third-party trademarks belong to their respective owners and are referenced only to identify compatibility.</p>
         <p data-i18n="brand.network">For trusted private networks only. Do not expose this application directly to the Internet.</p>
@@ -3172,7 +3177,7 @@ function detectPlexDevice(){
 
   return {
     'X-Plex-Product': 'piumaStream',
-    'X-Plex-Version': '1.1.0',
+    'X-Plex-Version': '1.2.0',
     'X-Plex-Platform': platform,
     'X-Plex-Device': device,
     'X-Plex-Device-Name': device + ' - ' + browser,
@@ -6009,10 +6014,28 @@ function normalizePlaylistUrl(url){
 }
 
 // Scarica e interpreta la playlist dei canali TV.
+// Limita l'attesa della risposta e del corpo a 8 secondi anche senza Internet.
 async function fetchPlaylist(input){
- const url=normalizePlaylistUrl(input);if(!httpUrl(url))throw Error(t('error.playlist.url'));
- const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
- const text=await r.text();if(!/^\s*#EXTM3U/m.test(text))throw Error(t('error.playlist.format'));
+ const url=normalizePlaylistUrl(input);
+ if(!httpUrl(url))throw Error(t('error.playlist.url'));
+
+ const controller = new AbortController();
+ const timeoutId = setTimeout(()=>controller.abort(), 8000);
+ let r;
+ let text;
+
+ try{
+   r = await fetch(url,{
+     cache:'no-store',
+     signal:controller.signal
+   });
+   if(!r.ok)throw Error('HTTP '+r.status);
+   text = await r.text();
+ }finally{
+   clearTimeout(timeoutId);
+ }
+
+ if(!/^\s*#EXTM3U/m.test(text))throw Error(t('error.playlist.format'));
  const entries=new Map();let info='';
  for(const line of text.split(/\r?\n/)){const v=line.trim();if(v.startsWith('#EXTINF:')){info=v;continue;}if(!v||v.startsWith('#'))continue;if(!info)continue;
  // Estrae un attributo dalla riga informativa M3U.

@@ -1,9 +1,22 @@
-# piumaStream 1.1.0
+# piumaStream 1.2.0
 
-New independent identity for the existing project. Includes the original lightweight web interface, the fullscreen update, a graphite and soft cyan default theme and the secondary Plex palette, with ten themes and five languages. A compact folded-corner content menu improves touch targeting (44 px) without covering the poster; the 48 px graphic uses black or the selected theme accent to show watch state. New real-device photography and screenshots are included in the repository and website.
+piumaStream now bundles its playback library and theme fonts locally. The interface and local HLS playback no longer require external CDNs, while retaining the same configuration, five languages and ten themes.
 
-Installable package: `piumaStream-v1.1.0.zip`.
+## Highlights
 
-Back up and keep your private `config.xml` when upgrading. Manually rename the configuration root to `piumastreamConfig`; use `tvg-id="plex"` for any private Plex SVG. Existing selected themes remain active; choose the new default in Settings if desired. See README and SECURITY. No personal credentials or TV streams included. For trusted private networks only.
+- **Local dependencies:** HLS.js 1.7.5 and the seven WOFF2 font families are included, with their original licenses. No runtime npm installation or build required.
+- **New resume dialog:** a centered, themed prompt with a configurable countdown, Resume from and Start over. The next-episode countdown remains in the player toolbar.
+- **Dynamic branding:** the feather and Stream text now adopt the active theme accent, including live theme preview.
+- **Poster refinement:** restored the sharp bottom-right corner of poster artwork and the folded-corner contextual menu.
+- **More resilient startup:** optional M3U playlist download timeout of eight seconds when a remote source is unavailable.
+- **Maintenance:** removed superseded resume controls and updated documentation in English and Italian.
 
-piumaStream is not affiliated with or endorsed by Plex or Amazon. Plex, Amazon, Echo Show and Amazon Silk trademarks and third-party media belong to their respective owners. No affiliation, endorsement or sponsorship is implied.
+## Installation and upgrade
+
+Download `piumaStream-v1.2.0.zip` and extract it to a PHP-enabled web server (PHP 8.2 recommended). When updating from 1.1.0, back up your installation, preserve your private `config.xml`, copy the complete `assets/vendor/` directory and reload without cached files. No configuration migration is required.
+
+The PHP application and local Plex server must remain reachable. Remote TV streams, playlists, external logos, Plex account services and metadata may still require Internet access. For trusted private networks only.
+
+See `README.md`, `SECURITY.md`, `CHANGELOG.md` and `THIRD-PARTY-NOTICES.md` for details.
+
+piumaStream is an independent open-source project, not affiliated with or endorsed by Plex or Amazon. The original code is MIT-licensed; bundled third-party dependencies retain their own licenses.
