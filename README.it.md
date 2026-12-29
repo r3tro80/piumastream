@@ -6,6 +6,12 @@ Website: https://r3tro80.github.io/piumastream/ · Repository: `piumastream`.
 
 [English](README.md) · [Novità](CHANGELOG.md) · [Sicurezza](SECURITY.md) · [Licenze di terze parti](THIRD-PARTY-NOTICES.md)
 
+## Sostieni il progetto
+
+piumaStream è gratuito e open source. Se ti piace utilizzarlo, puoi sostenerne lo sviluppo con un contributo volontario. Tutte le funzionalità rimangono gratuite per tutti.
+
+[♡ Tip su Ko-fi](https://ko-fi.com/r3tro80)
+
 ## Novità della 1.2.0
 
 - HLS.js 1.7.5 e tutti e sette i font WOFF2 sono inclusi localmente. Nessun CDN esterno è necessario per caricare l'interfaccia o riprodurre un flusso HLS raggiungibile in rete locale.
